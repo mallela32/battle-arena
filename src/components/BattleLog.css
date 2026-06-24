@@ -1,0 +1,29 @@
+.battle-log {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.battle-log-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b7280;
+  margin-bottom: 4px;
+}
+
+.battle-log-entry {
+  font-size: 13px;
+  color: #111827;
+  margin: 0;
+}
+
+.battle-log-empty {
+  font-size: 13px;
+  color: #9ca3af;
+  margin: 0;
+}

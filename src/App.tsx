@@ -1,122 +1,80 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { useRef, useState } from "react";
+import { Warrior } from "./characters/Warrior";
+import { Mage } from "./characters/Mage";
+import { CharacterCard } from "./components/CharacterCard";
+import { BattleLog } from "./components/BattleLog";
+import "./App.css";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const warrior = useRef(new Warrior("Warrior", 100, "Melee Fighter", 30));
+  const mage = useRef(new Mage("Mage", 100, "Magic Caster", 50));
+
+  const [warriorHp, setWarriorHp] = useState(100);
+  const [mageHp, setMageHp] = useState(100);
+  const [logs, setLogs] = useState<string[]>([]);
+  const [turn, setTurn] = useState(1);
+
+  const winner =
+    warriorHp <= 0 ? "🧙 Mage wins!" : mageHp <= 0 ? "⚔️ Warrior wins!" : null;
+
+  const handleAttack = () => {
+    if (winner) return;
+
+    if (turn % 2 === 1) {
+      warrior.current.attack(mage.current);
+      setMageHp(mage.current.getHealth());
+      setLogs((prev) => [
+        `⚔️ Warrior attacks Mage for ${warrior.current.damage} dmg! Mage HP: ${mage.current.getHealth()}`,
+        ...prev,
+      ]);
+    } else {
+      mage.current.attack(warrior.current);
+      setWarriorHp(warrior.current.getHealth());
+      setLogs((prev) => [
+        `🧙 Mage attacks Warrior for ${mage.current.damage} dmg! Warrior HP: ${warrior.current.getHealth()}`,
+        ...prev,
+      ]);
+    }
+    setTurn((prev) => prev + 1);
+  };
+
+  const handleReset = () => {
+    warrior.current = new Warrior("Warrior", 100, "Melee Fighter", 30);
+    mage.current = new Mage("Mage", 100, "Magic Caster", 50);
+    setWarriorHp(100);
+    setMageHp(100);
+    setLogs([]);
+    setTurn(1);
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
+    <div className="battle-arena">
+      <h1 className="battle-title">⚔️ Battle Arena</h1>
+
+      <div className="characters-row">
+        <CharacterCard character={warrior.current} hp={warriorHp} maxHp={100} />
+        <div className="vs-badge">VS</div>
+        <CharacterCard character={mage.current} hp={mageHp} maxHp={100} />
+      </div>
+
+      {winner && <p className="winner-text">{winner}</p>}
+
+      <div className="battle-actions">
         <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
+          className="btn-attack"
+          onClick={handleAttack}
+          disabled={!!winner}
         >
-          Count is {count}
+          Attack ⚔️
         </button>
-      </section>
+        <button className="btn-reset" onClick={handleReset}>
+          🔄
+        </button>
+      </div>
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      <BattleLog logs={logs} />
+    </div>
+  );
 }
 
-export default App
+export default App;
